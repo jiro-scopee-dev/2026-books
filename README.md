@@ -152,6 +152,13 @@ Neither upstream repository ships an explicit license file; they are credited
 here as the origin of code and ideas used in this project. Their authors retain
 all rights to their work.
 
+## License
+
+This repository is licensed under the [MIT License](LICENSE). The license
+applies only to original code in this repository — not to the upstream projects
+credited above, third-party dependencies, or the book content and artwork in
+`public/books/`, which remain under their respective owners' rights.
+
 ## Contributing and security
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Report

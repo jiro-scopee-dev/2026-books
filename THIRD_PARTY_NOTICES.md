@@ -27,8 +27,8 @@ Parts of this repository derive from the following projects:
 
 Neither upstream repository includes an explicit license file. This project
 credits them as the origin of code and ideas it uses and does not claim those
-projects under this repository's license. Their authors retain all rights to
-their work.
+projects under this repository's MIT license. Their authors retain all rights
+to their work.
 
 ## Runtime libraries, data, and fonts
 
