@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/book/textures/cover.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Dagat na una — 2026 Books</title>
+
+    <style>
+      html,body{width:100%;height:100%;min-height:100dvh;background:radial-gradient(120% 90% at 50% 28%,#9a5f4c 0%,#6b4038 55%,#40262e 100%);margin:0}
+      #bt-entry{position:fixed;inset:0;width:100dvw;height:100dvh;z-index:60;display:grid;place-items:center;pointer-events:none;
+        background:radial-gradient(120% 90% at 50% 28%,#9a5f4c 0%,#6b4038 55%,#40262e 100%);
+        transition:opacity 650ms ease}
+      #bt-entry img{width:min(74dvw,320px);aspect-ratio:3/4;-o-object-fit:cover;object-fit:cover;border-radius:6px 12px 12px 6px;
+        box-shadow:0 30px 70px rgba(30,10,8,.55);transform:translateY(-1vh);
+        transition:transform 650ms cubic-bezier(.22,1,.36,1),opacity 650ms ease}
+      #bt-entry.bt-out{opacity:0} #bt-entry.bt-out img{transform:translateY(-1vh) scale(1.04);opacity:0}
+      #bt-entry.bt-leaving{opacity:1;transition:opacity 420ms ease}
+      #bt-entry.bt-leaving img{transform:translateY(4vh) scale(.82) rotateY(-16deg);opacity:1}
+      @media (prefers-reduced-motion:reduce){#bt-entry{display:none}}
+    </style>
+    <script>
+      // Transition layer only: cover continuity from shelf, reverse on back.
+      (function(){
+        var book=new URLSearchParams(window.location.search).get("book");
+        var covers={"dagat-na-una":"/books/dagat-na-una/page_001.jpg","dagat-oct-25":"/books/dagat-oct-25/page_001.jpg","dec-4-2026-dagat":"/books/dec-4-2026-dagat/page_001.jpg","dec-19-baguio":"/books/dec-19-baguio/page_001.jpg","nov-13-2026":"/books/nov-13-2026/page_001.jpg"}; var cover=covers[book]||"/textures/cover.jpg";
+        if(covers[book]){document.title=({"dagat-na-una":"Dagat na una","dagat-oct-25":"Dagat Oct 25","dec-4-2026-dagat":"Dec 4 2026 Dagat","dec-19-baguio":"Dec 19 Baguio","nov-13-2026":"Nov 13 2026","dec-7-luelco":"Dec 7 Luelco","dec-20-iphone-shots":"Dec 20 iPhone shots","spiderman":"Spiderman"}[book])+" — A Jsign";}
+        var fromShelf=false; try{fromShelf=sessionStorage.getItem("fromShelf")==="1";sessionStorage.removeItem("fromShelf");}catch(e){}
+        if(!fromShelf) return;
+        var d=document.createElement("div"); d.id="bt-entry";
+        d.innerHTML='<img src="'+cover+'" alt="">';
+        document.addEventListener("DOMContentLoaded",function(){
+          document.body.appendChild(d);
+          // Hold the cover while the book loads, then crossfade into it.
+          var done=function(){d.classList.add("bt-out");setTimeout(function(){d.remove();},720);};
+          if(document.readyState==="complete") setTimeout(done,650);
+          else window.addEventListener("load",function(){setTimeout(done,450);});
+          setTimeout(done,3200); // never trap the viewer behind the overlay
+        });
+      })();
+      document.addEventListener("DOMContentLoaded",function(){
+        var link=document.getElementById("shelf-link"); if(!link) return;
+        var book2=new URLSearchParams(window.location.search).get("book");
+        var covers2={"dagat-na-una":"/books/dagat-na-una/page_001.jpg","dagat-oct-25":"/books/dagat-oct-25/page_001.jpg","dec-4-2026-dagat":"/books/dec-4-2026-dagat/page_001.jpg","dec-19-baguio":"/books/dec-19-baguio/page_001.jpg","nov-13-2026":"/books/nov-13-2026/page_001.jpg"}; var cover2=covers2[book2]||"/textures/cover.jpg";
+        link.addEventListener("click",function(e){
+          if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          e.preventDefault();
+          var d=document.createElement("div"); d.id="bt-entry"; d.style.opacity="0";
+          d.innerHTML='<img src="'+cover2+'" alt="">';
+          document.body.appendChild(d);
+          requestAnimationFrame(function(){d.classList.add("bt-leaving");});
+          setTimeout(function(){window.location.href="/?from=book";},460);
+        });
+      });
+    </script>
+    <script type="module" crossorigin src="/book/assets/index-93eedc85.js"></script>
+    <link rel="stylesheet" href="/book/assets/index-919549fd.css">
+  </head>
+  <body>
+    <a id="shelf-link" href="/?from=book" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:50;color:#fff2df;background:rgba(40,20,24,.55);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;font:600 13px system-ui,sans-serif;text-decoration:none">← Shelf</a>
+    <div id="root"></div>
+    
+  </body>
+</html>

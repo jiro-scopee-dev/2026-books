@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overscroll-behavior: none;
+}
+
+#root {
+  width: 100vw;
+  height: 100dvh;
+  background: radial-gradient(120% 90% at 50% 28%, #9a5f4c 0%, #6b4038 55%, #40262e 100%);
+}
+
+canvas {
+  touch-action: pan-y;
+}
