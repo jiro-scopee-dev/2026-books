@@ -133,6 +133,25 @@ Mint is not required to run or customize the shelf. Contributors who want it
 can trust the repository in Codex and run `codex mcp login mint`; OAuth
 credentials remain outside the repository.
 
+## Credits
+
+This project builds on the work of others:
+
+- [AD757/3D-Book-threejs](https://github.com/AD757/3D-Book-threejs) — the
+  base code for the 3D book viewer in `book-viewer/`: book geometry, page
+  bending, page-flip audio, rotate/zoom controls, and page navigation. The
+  original project is a 3D animated book built with Three.js, React, and
+  Tailwind CSS. See [book-viewer/README.md](book-viewer/README.md) for how it
+  was adapted here.
+- [GithubAnant/bookshelf](https://github.com/GithubAnant/bookshelf) — the
+  performance-optimized Three.js editorial bookshelf this shelf application
+  derives from, itself a fork of
+  [mintdotgg/bookshelf](https://github.com/mintdotgg/bookshelf).
+
+Neither upstream repository ships an explicit license file; they are credited
+here as the origin of code and ideas used in this project. Their authors retain
+all rights to their work.
+
 ## Contributing and security
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Report
