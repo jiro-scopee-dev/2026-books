@@ -1133,39 +1133,127 @@ canvas:focus-visible {
   transition:transform var(--motion-standard) var(--ease-enter)}
 .letters-prompt button:active{transform:scale(.97)}
 
-/* Final-book reveal cutscene */
-.final-reveal{position:absolute;z-index:90;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:26px 22px calc(26px + env(safe-area-inset-bottom));overflow:hidden;color:#fff2df;
+/* Final-book cutscene (Saki): the 12 collected notes assemble into the
+   13th book. Staging: one main action per phase (scatter -> assemble ->
+   form+shake+caption -> settle -> actions). Anticipation dips, arcs via
+   raised midpoints, follow-through settle overshoot, slow in/out tokens,
+   subtle squash on impact only, transform/opacity only. */
+.final-reveal{position:absolute;z-index:90;inset:0;overflow:hidden;color:#fff2df;
   background:radial-gradient(120% 90% at 50% 30%,#7c4a3e 0%,#54303a 55%,#2e1a22 100%);
-  animation:reveal-bg 1200ms var(--ease-enter) both}
+  animation:reveal-bg 900ms var(--ease-enter) both}
 @keyframes reveal-bg{from{opacity:0}to{opacity:1}}
+.final-reveal__bar{position:absolute;left:0;right:0;height:7dvh;background:#120709;z-index:5;
+  transform:scaleY(0);transition:transform 700ms var(--ease-enter)}
+.final-reveal__bar--top{top:0;transform-origin:top}
+.final-reveal__bar--bottom{bottom:0;transform-origin:bottom}
+.final-reveal.cut-2 .final-reveal__bar{transform:scaleY(1)}
+.final-reveal__shake{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:26px 22px calc(26px + env(safe-area-inset-bottom))}
+/* Impact shake: purposeful, synced to book formation, decaying amplitude. */
+.final-reveal.cut-2 .final-reveal__shake{animation:cut-shake 680ms var(--ease-standard) both}
+@keyframes cut-shake{
+  0%{transform:translate(0,0) rotate(0)}
+  12%{transform:translate(-7px,4px) rotate(-.55deg)}
+  28%{transform:translate(6px,-5px) rotate(.45deg)}
+  44%{transform:translate(-5px,-3px) rotate(-.35deg)}
+  60%{transform:translate(4px,3px) rotate(.25deg)}
+  76%{transform:translate(-2px,-2px) rotate(-.12deg)}
+  100%{transform:translate(0,0) rotate(0)}}
 .final-reveal__glow{position:absolute;width:84vmin;height:84vmin;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,rgba(255,214,150,.5),transparent 65%);filter:blur(12px);
-  animation:reveal-glow 3400ms var(--ease-enter) both}
-@keyframes reveal-glow{0%{opacity:0;transform:scale(.55)}45%{opacity:1}100%{opacity:.85;transform:scale(1.12)}}
-.final-reveal__wait{position:relative;margin:0;font-family:var(--serif);font-style:italic;font-size:22px;color:#f6c9d4;
-  animation:intro-line 1100ms var(--ease-enter) 250ms both}
-.final-reveal__stage{position:relative;width:min(74vw,330px);height:min(46dvh,380px);margin:20px 0 6px;perspective:1100px}
-.final-reveal__stage img{position:absolute;top:50%;width:46%;aspect-ratio:3/4;object-fit:cover;border-radius:5px 11px 11px 5px;
-  box-shadow:0 28px 60px rgba(20,6,8,.6)}
-.final-reveal__christmas{left:2%;transform:translateY(-50%) rotateY(14deg) rotate(-3deg);
-  animation:reveal-christmas 3000ms var(--ease-enter) both}
-@keyframes reveal-christmas{
-  0%{opacity:0;transform:translateY(-38%) rotateY(26deg) rotate(-6deg) scale(.9)}
-  30%{opacity:1;transform:translateY(-52%) rotateY(12deg) rotate(-3deg) scale(1)}
-  100%{opacity:.92;transform:translateY(-50%) translateX(-7%) rotateY(18deg) rotate(-4deg) scale(.94)}}
-.final-reveal__book{right:2%;z-index:2;animation:reveal-book 3400ms var(--ease-enter) both}
-@keyframes reveal-book{
-  0%,34%{opacity:0;transform:translateY(-30%) translateX(46%) rotateY(-38deg) rotate(7deg) scale(.78)}
-  52%{opacity:1;transform:translateY(-58%) translateX(6%) rotateY(-14deg) rotate(2deg) scale(1.06)}
-  72%{transform:translateY(-48%) translateX(0) rotateY(4deg) rotate(-1deg) scale(.995)}
-  100%{opacity:1;transform:translateY(-50%) rotateY(0deg) rotate(0deg) scale(1.02)}}
-.final-reveal h2{position:relative;margin:14px 0 0;font-family:var(--serif);font-style:italic;font-weight:500;
-  font-size:clamp(27px,7.4vw,40px);line-height:1.18;animation:intro-line 1300ms var(--ease-enter) 1750ms both}
-.final-reveal__sub{position:relative;margin:13px 0 0;max-width:380px;font-family:var(--serif);font-size:16px;line-height:1.5;color:#ffe9c9;
-  animation:intro-line 1300ms var(--ease-enter) 2050ms both}
-.final-reveal__actions{position:relative;display:flex;flex-direction:column;gap:10px;width:min(330px,86vw);margin-top:24px;
-  animation:intro-line 1200ms var(--ease-enter) 2400ms both}
+  opacity:.35;transform:scale(.7);transition:opacity 900ms var(--ease-enter),transform 1400ms var(--ease-enter)}
+.final-reveal.cut-1 .final-reveal__glow{opacity:.6;transform:scale(.9)}
+.final-reveal.cut-2 .final-reveal__glow,.final-reveal.cut-3 .final-reveal__glow,
+.final-reveal.cut-4 .final-reveal__glow{opacity:.95;transform:scale(1.12)}
+.final-reveal__wait{position:relative;margin:0;min-height:28px;font-family:var(--serif);font-style:italic;
+  font-size:22px;color:#f6c9d4;transition:opacity 450ms var(--ease-standard)}
+.final-reveal__stage{position:relative;width:min(86vw,360px);height:min(48dvh,400px);
+  margin:14px 0 2px;perspective:1100px}
+/* --- The 12 notes --- */
+.cut-note{position:absolute;left:50%;top:50%;width:76px;height:100px;margin:-50px 0 0 -38px;
+  transform:translate(var(--sx),var(--sy)) rotate(var(--sr));
+  transition:opacity 500ms var(--ease-exit)}
+.cut-note__inner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  width:100%;height:100%;padding:10px 6px 7px;border-radius:3px;color:#4a3421;text-align:center;
+  background:linear-gradient(180deg,#fdf6e3,#f3e5c3);
+  background-image:repeating-linear-gradient(180deg,transparent 0 13px,rgba(122,90,60,.16) 13px 14px),
+    linear-gradient(180deg,#fdf6e3,#f3e5c3);
+  box-shadow:0 14px 30px rgba(20,6,8,.5);
+  animation:cut-note-in 720ms var(--ease-settle) var(--d) both}
+@keyframes cut-note-in{
+  0%{opacity:0;transform:translateY(26px) scale(.8) rotate(-4deg)}
+  55%{opacity:1;transform:translateY(-7px) scale(1.04) rotate(1.5deg)}
+  100%{opacity:1;transform:none}}
+.cut-note__clip{position:absolute;top:-9px;left:50%;width:13px;height:26px;margin-left:-6px;
+  border:2.5px solid #d8d8de;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.cut-note b{font-family:var(--serif);font-size:19px;line-height:1;color:#7a1f2b}
+.cut-note em{font-family:var(--serif);font-style:italic;font-size:10.5px;line-height:1.15}
+.cut-note small{font-size:8px;font-weight:650;letter-spacing:.04em;color:#8a6a4a}
+/* Assemble: anticipation pull-back, arc over a raised midpoint, stack with
+   follow-through overshoot, staggered so overlap reads as a flock. */
+.final-reveal.cut-1 .cut-note,.final-reveal.cut-2 .cut-note,
+.final-reveal.cut-3 .cut-note,.final-reveal.cut-4 .cut-note{
+  animation:cut-assemble 1750ms var(--ease-enter) var(--d) both}
+@keyframes cut-assemble{
+  0%{transform:translate(var(--sx),var(--sy)) rotate(var(--sr)) scale(1)}
+  16%{transform:translate(calc(var(--sx)*1.07),calc(var(--sy)*1.07 + 6px)) rotate(var(--sr)) scale(.97)}
+  52%{transform:translate(var(--mx),var(--my)) rotate(calc(var(--sr)*.4)) scale(1.05)}
+  82%{transform:translate(var(--ex),calc(var(--ey) - 9px)) rotate(var(--er)) scale(1.015)}
+  100%{transform:translate(var(--ex),var(--ey)) rotate(var(--er)) scale(1)}}
+/* Notes merge under the forming cover. */
+.final-reveal.cut-2 .cut-note,.final-reveal.cut-3 .cut-note,.final-reveal.cut-4 .cut-note{opacity:0}
+.final-reveal.cut-3 .cut-note,.final-reveal.cut-4 .cut-note{visibility:hidden}
+/* --- Formed book --- */
+.final-reveal__bookwrap{position:absolute;left:50%;top:50%;width:47%;aspect-ratio:3/4;z-index:20;
+  margin:0;transform:translate(-50%,-50%) translateY(14px) scale(.9) rotateY(-16deg);opacity:0;
+  transition:transform 1100ms var(--ease-enter),opacity 600ms var(--ease-enter)}
+.final-reveal__book{width:100%;height:100%;object-fit:cover;display:block;
+  border-radius:5px 11px 11px 5px;box-shadow:0 30px 64px rgba(20,6,8,.65)}
+.final-reveal__spine{position:absolute;left:0;top:0;bottom:0;width:9px;border-radius:5px 0 0 5px;
+  background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(255,255,255,.16),transparent)}
+.final-reveal__sheen{position:absolute;inset:0;border-radius:5px 11px 11px 5px;pointer-events:none;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,240,210,.4) 52%,transparent 64%);
+  background-size:240% 100%;background-position:120% 0}
+.final-reveal.cut-2 .final-reveal__bookwrap{opacity:1;
+  transform:translate(-50%,-50%) scale(1.04) rotateY(0deg);
+  transition-timing-function:var(--ease-settle)}
+.final-reveal.cut-2 .final-reveal__sheen{animation:bt-sheen 1300ms var(--ease-enter) 250ms both}
+/* Settle: book arcs right onto the shelf spot, Christmas book eases in left. */
+.final-reveal.cut-3 .final-reveal__bookwrap,.final-reveal.cut-4 .final-reveal__bookwrap{opacity:1;
+  transform:translate(-50%,-50%) translateX(56%) translateY(-4px) rotateY(-7deg) scale(1)}
+.final-reveal__christmas{position:absolute;left:50%;top:50%;width:42%;aspect-ratio:3/4;object-fit:cover;
+  border-radius:5px 11px 11px 5px;box-shadow:0 24px 52px rgba(20,6,8,.55);opacity:0;z-index:10;
+  transform:translate(-50%,-50%) translateX(-86%) translateY(10px) rotateY(24deg) rotate(-5deg) scale(.92);
+  transition:transform 1250ms var(--ease-enter),opacity 700ms var(--ease-enter)}
+.final-reveal.cut-3 .final-reveal__christmas,.final-reveal.cut-4 .final-reveal__christmas{opacity:.95;
+  transform:translate(-50%,-50%) translateX(-58%) translateY(0) rotateY(15deg) rotate(-3deg) scale(.97)}
+/* Sparkle/dust burst at impact (secondary action, settles and ends). */
+.cut-burst{position:absolute;left:50%;top:50%;z-index:30;pointer-events:none}
+.cut-burst i{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#ffe9b0,#f2c14e)}
+.final-reveal.cut-2 .cut-burst i{animation:cut-burst 1050ms var(--ease-enter) both}
+@keyframes cut-burst{
+  0%{opacity:0;transform:rotate(var(--a)) translateX(18px) scale(.4)}
+  22%{opacity:1}
+  100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r)) translateY(16px) scale(1)}}
+/* Caption: staged in at impact, held, out before the settle text. */
+.final-reveal__caption{position:relative;margin:8px 0 0;min-height:34px;font-family:var(--serif);
+  font-style:italic;font-size:clamp(24px,6.6vw,34px);color:#fff2df;
+  text-shadow:0 4px 22px rgba(0,0,0,.6);opacity:0;transform:translateY(14px);
+  transition:opacity 650ms var(--ease-enter),transform 650ms var(--ease-enter)}
+.final-reveal.cut-2 .final-reveal__caption{opacity:1;transform:none;transition-delay:180ms}
+.final-reveal h2{position:relative;margin:10px 0 0;font-family:var(--serif);font-style:italic;font-weight:500;
+  font-size:clamp(27px,7.4vw,40px);line-height:1.18;opacity:0;transform:translateY(16px);
+  transition:opacity 700ms var(--ease-enter),transform 700ms var(--ease-enter)}
+.final-reveal__sub{position:relative;margin:12px 0 0;max-width:380px;font-family:var(--serif);
+  font-size:16px;line-height:1.5;color:#ffe9c9;opacity:0;transform:translateY(14px);
+  transition:opacity 700ms var(--ease-enter) 140ms,transform 700ms var(--ease-enter) 140ms}
+.final-reveal__actions{position:relative;display:flex;flex-direction:column;gap:10px;
+  width:min(330px,86vw);margin-top:22px;opacity:0;transform:translateY(14px);pointer-events:none;
+  transition:opacity 700ms var(--ease-enter) 280ms,transform 700ms var(--ease-enter) 280ms}
+.final-reveal.cut-3 h2,.final-reveal.cut-4 h2,
+.final-reveal.cut-3 .final-reveal__sub,.final-reveal.cut-4 .final-reveal__sub{opacity:1;transform:none}
+.final-reveal.cut-4 .final-reveal__actions{opacity:1;transform:none;pointer-events:auto}
 .final-reveal__open{padding:15px;border:0;border-radius:999px;cursor:pointer;background:#f2c14e;color:#3a2410;
   font-size:15px;font-weight:750;letter-spacing:.04em;box-shadow:0 16px 36px rgba(0,0,0,.4);
   transition:transform var(--motion-standard) var(--ease-enter)}
@@ -1174,10 +1262,30 @@ canvas:focus-visible {
   border:1px solid rgba(255,255,255,.45);font-size:13px;font-weight:650;
   transition:transform var(--motion-standard) var(--ease-enter)}
 .final-reveal__later:active{transform:scale(.96)}
+.final-reveal__skip{position:absolute;z-index:6;right:16px;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 16px);padding:10px 18px;border-radius:999px;
+  cursor:pointer;background:rgba(20,8,10,.55);color:#fff2df;border:1px solid rgba(255,255,255,.4);
+  font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;backdrop-filter:blur(6px);
+  transition:transform var(--motion-standard) var(--ease-enter)}
+.final-reveal__skip:active{transform:scale(.94)}
+/* Skipped: land in the settled pose quickly, no shake, no long waits. */
+.final-reveal.is-skipped .cut-note{animation:none;opacity:0;visibility:hidden}
+.final-reveal.is-skipped .final-reveal__shake{animation:none}
+.final-reveal.is-skipped .final-reveal__bookwrap,
+.final-reveal.is-skipped .final-reveal__christmas,
+.final-reveal.is-skipped h2,.final-reveal.is-skipped .final-reveal__sub,
+.final-reveal.is-skipped .final-reveal__actions{transition-duration:320ms;transition-delay:0ms}
 
 @media (prefers-reduced-motion: reduce){
   .intro-snow i,.letter-clip{animation:none !important}
-  .intro-screen__title span,.intro-screen__opening,.intro-screen__from,.letters-prompt,
-  .final-reveal,.final-reveal__book,.final-reveal__christmas,.final-reveal h2,
-  .final-reveal__sub,.final-reveal__actions,.final-reveal__wait{animation-duration:1ms !important;animation-delay:0ms !important}
+  .intro-screen__title span,.intro-screen__opening,.intro-screen__from,.letters-prompt{
+    animation-duration:1ms !important;animation-delay:0ms !important}
+  /* Reduced motion: no shake/burst/assembly travel; settled book + text. */
+  .final-reveal,.final-reveal__shake,.cut-note,.cut-note__inner,.cut-burst i,
+  .final-reveal.cut-2 .final-reveal__sheen{animation:none !important}
+  .final-reveal__bar{display:none}
+  .cut-note{opacity:0;visibility:hidden}
+  .final-reveal__bookwrap,.final-reveal__christmas,.final-reveal__caption,
+  .final-reveal h2,.final-reveal__sub,.final-reveal__actions,.final-reveal__glow{
+    transition-duration:1ms !important;transition-delay:0ms !important}
 }

@@ -85,14 +85,13 @@
   its spread in 4 books, open/close no flip, counter, collected revisit),
   viewer build + build:vercel pass. Preview: preview/letters/17-note-random-page-*.png.
   No zip yet — preview first.
+- Cutscene upgrade (Saki): collecting 12th letter -> 12 clipped notes scatter
+  in a ring, assemble (anticipation/arc/stagger) into a stack, form the 13th
+  book with decaying screen shake + letterbox caption "Something's new is
+  here…" + sparkle burst + page-flip sound, settle beside Christmas book,
+  Open/See-on-shelf. Tap/Skip skips; reduced-motion = settled, no shake.
+  QA replay: /?reveal=final&cutscene=0..4 freezes a phase.
 
-## Deploy on Vercel (v2, 2026-12-30)
-- Unzip, import/drag the `2026-books-letters-v2` root folder at vercel.com/new.
-- Framework preset: Other (framework: null in vercel.json).
-- Install command: `npm ci` · Build command: `npm run build:vercel`
-- Output directory: leave default/none (Vercel/Nitro preset handles it).
-- Node >= 22.13. Assets are separate files in `public/` (books, textures,
-  audios, built viewer in `public/book/`); book-viewer source is included.
-- This v2 adds: notes randomly tucked between pages per book (stable),
-  note-between-pages placement, and the letter close bug fix
-  (X / Fold it back / tap outside / Esc, no page flip while open).
+
+## V3 deploy (2026-12-30)
+Includes 13th-book cutscene: 12 notes assemble, screen shake, "Something's new is here…" caption. Unzip, import/drag the 2026-books-letters-v3 folder at vercel.com/new. Framework Other/null, install npm ci, build npm run build:vercel, no output directory (Vercel/Nitro preset), Node >=22.13.

@@ -29,6 +29,11 @@ export function ProgressLibrary() {
   const [loadProgress, setLoadProgress] = useState(0);
   const [showPrompt, setShowPrompt] = useState(false);
   const [showReveal, setShowReveal] = useState(false);
+  // Final-book cutscene (Saki): 0 notes scatter in -> 1 notes assemble ->
+  // 2 book forms + screen shake + caption -> 3 settle beside Christmas ->
+  // 4 actions. QA: ?reveal=final&cutscene=0..4 freezes a phase for testing.
+  const [cutPhase, setCutPhase] = useState(0);
+  const [cutSkipped, setCutSkipped] = useState(false);
   const unlocked = collected.length >= LETTERS.length;
   const books = useMemo(() => (unlocked ? [...catalog, finalBook] : catalog), [unlocked]);
 
@@ -110,6 +115,43 @@ export function ProgressLibrary() {
     const cap = window.setTimeout(() => setPhase("shelf"), 9000); // never trap
     return () => window.clearTimeout(cap);
   }, [phase, loadProgress, ready]);
+
+  // Cutscene timeline: one clear main action at a time (staging), each
+  // phase long enough to read, short enough to never trap. Tap/Skip jumps
+  // to the settled state; reduced-motion goes straight there, no shake.
+  useEffect(() => {
+    if (!showReveal) return;
+    const params = new URLSearchParams(window.location.search);
+    const qa = params.get("cutscene");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) { setCutPhase(4); return; }
+    if (qa !== null && /^[0-4]$/.test(qa)) { setCutPhase(Number(qa)); return; }
+    setCutPhase(0);
+    const timers = [
+      window.setTimeout(() => setCutPhase(1), 1500),
+      window.setTimeout(() => setCutPhase(2), 4300),
+      window.setTimeout(() => setCutPhase(3), 6100),
+      window.setTimeout(() => setCutPhase(4), 7600),
+    ];
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [showReveal]);
+
+  // Impact sound at formation, only if the browser allows it (user has
+  // already interacted by collecting the 12th letter). Existing asset only.
+  useEffect(() => {
+    if (!showReveal || cutPhase !== 2 || cutSkipped) return;
+    try {
+      const audio = new Audio("/audios/page-flip.mp3");
+      audio.volume = 0.3;
+      void audio.play().catch(() => {});
+    } catch {}
+  }, [showReveal, cutPhase, cutSkipped]);
+
+  const skipCutscene = () => {
+    if (cutPhase >= 4) return;
+    setCutSkipped(true);
+    setCutPhase(4);
+  };
 
   const dismissPrompt = () => {
     setShowPrompt(false);
@@ -386,26 +428,84 @@ export function ProgressLibrary() {
       )}
 
       {showReveal && unlocked && (
-        <div className="final-reveal" role="dialog" aria-modal="true" aria-label="One more book has appeared">
-          <div className="final-reveal__glow" aria-hidden="true" />
-          <p className="final-reveal__wait">Wait…</p>
-          <div className="final-reveal__stage" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="final-reveal__christmas" src="/textures/cover.jpg" alt="" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="final-reveal__book" src="/books/final-letter/cover.jpg" alt="" />
+        <div
+          className={`final-reveal cut-${cutPhase}${cutSkipped ? " is-skipped" : ""}`}
+          role="dialog" aria-modal="true" aria-label="One more book has appeared"
+          onClick={skipCutscene}
+        >
+          <div className="final-reveal__bar final-reveal__bar--top" aria-hidden="true" />
+          <div className="final-reveal__bar final-reveal__bar--bottom" aria-hidden="true" />
+          <div className="final-reveal__shake">
+            <div className="final-reveal__glow" aria-hidden="true" />
+            <p className="final-reveal__wait">
+              {cutPhase === 0 ? "Wait…" : cutPhase === 1 ? "Your 12 letters…" : " "}
+            </p>
+            <div className="final-reveal__stage" aria-hidden="true">
+              {/* The 12 collected notes assemble into the 13th book. */}
+              {LETTERS.map((letter, i) => {
+                const angle = (i / LETTERS.length) * Math.PI * 2 - Math.PI / 2;
+                const sx = Math.cos(angle) * 118;
+                const sy = Math.sin(angle) * 132;
+                const sr = ((i * 47) % 41) - 20;
+                const ex = (i - 5.5) * 1.6;
+                const ey = (5.5 - i) * 1.1;
+                const er = ((i * 29) % 9) - 4;
+                return (
+                  <span
+                    key={letter.id}
+                    className="cut-note"
+                    style={{
+                      "--sx": `${sx.toFixed(1)}px`, "--sy": `${sy.toFixed(1)}px`, "--sr": `${sr}deg`,
+                      "--mx": `${(sx * 0.42).toFixed(1)}px`, "--my": `${(sy * 0.42 - 34).toFixed(1)}px`,
+                      "--ex": `${ex.toFixed(1)}px`, "--ey": `${ey.toFixed(1)}px`, "--er": `${er}deg`,
+                      "--d": `${i * 95}ms`, zIndex: i + 1,
+                    } as React.CSSProperties}
+                  >
+                    <span className="cut-note__inner">
+                      <i className="cut-note__clip" />
+                      <b>{letter.n}</b>
+                      <em>{letter.title}</em>
+                      <small>{letter.date || "Dec 25"}</small>
+                    </span>
+                  </span>
+                );
+              })}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="final-reveal__christmas" src="/textures/cover.jpg" alt="" />
+              <span className="final-reveal__bookwrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="final-reveal__book" src="/books/final-letter/cover.jpg" alt="" />
+                <span className="final-reveal__spine" />
+                <span className="final-reveal__sheen" />
+              </span>
+              <span className="cut-burst" aria-hidden="true">
+                {Array.from({ length: 14 }).map((_, i) => (
+                  <i key={i} style={{ "--a": `${(i / 14) * 360}deg`, "--r": `${86 + (i % 4) * 22}px` } as React.CSSProperties} />
+                ))}
+              </span>
+            </div>
+            <p className="final-reveal__caption" aria-live="polite">
+              {cutPhase >= 2 && cutPhase < 4 ? "Something’s new is here…" : " "}
+            </p>
+            <h2>After the Christmas book,<br />there is one more.</h2>
+            <p className="final-reveal__sub">Your 12 letters became this book. It holds only the final letter.</p>
+            <div className="final-reveal__actions">
+              <button type="button" className="final-reveal__open"
+                onClick={(e) => { e.stopPropagation(); openBook(finalBook.url); }}>
+                Open the final letter
+              </button>
+              <button type="button" className="final-reveal__later"
+                onClick={(e) => { e.stopPropagation(); setShowReveal(false); engineRef.current?.browseTo(books.length - 1); }}>
+                See it on the shelf
+              </button>
+            </div>
           </div>
-          <h2>After the Christmas book,<br />there is one more.</h2>
-          <p className="final-reveal__sub">You collected all 12 letters. This one holds only the final letter.</p>
-          <div className="final-reveal__actions">
-            <button type="button" className="final-reveal__open" onClick={() => openBook(finalBook.url)}>
-              Open the final letter
+          {cutPhase < 4 && (
+            <button type="button" className="final-reveal__skip"
+              onClick={(e) => { e.stopPropagation(); skipCutscene(); }}>
+              Skip
             </button>
-            <button type="button" className="final-reveal__later"
-              onClick={() => { setShowReveal(false); engineRef.current?.browseTo(books.length - 1); }}>
-              See it on the shelf
-            </button>
-          </div>
+          )}
         </div>
       )}
 
