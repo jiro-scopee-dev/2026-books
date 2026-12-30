@@ -206,7 +206,7 @@ export function ProgressLibrary() {
             ? "✉ the final letter is inside"
             : collected.includes(activeBook.id)
               ? "✉ letter collected ✓"
-              : "✉ a letter is clipped inside this book"}
+              : "✉ a letter is tucked between the pages somewhere in this book — flip through to find it"}
         </p>
         <button
           type="button"
@@ -375,8 +375,8 @@ export function ProgressLibrary() {
           <p className="letters-prompt__kicker">A little task for you ✉</p>
           <h2>Find the 12 letters</h2>
           <p>
-            Every book on this shelf has a small letter clipped inside it.
-            Open each book, tap the clipped note, and collect all{" "}
+            Every book on this shelf has a small letter tucked between its pages, somewhere inside.
+            Open each book, flip through until you find the clipped note, tap it, and collect all{" "}
             <strong>12 letters</strong> — then one last book will appear,
             with a final letter written just for you.
           </p>

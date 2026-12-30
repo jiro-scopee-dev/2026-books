@@ -1,7 +1,8 @@
 import { atom, useAtom } from "jotai";
 import { useEffect, useRef } from "react";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { CounterChip, LetterClip } from "./Letters";
+import { CounterChip, LetterClip, letterOpenAtom, useCollected } from "./Letters";
+import { LETTERS } from "../letters-data";
 
 // Based on AD757/3D-Book-threejs (https://github.com/AD757/3D-Book-threejs),
 // content changed for Saki's Merry Christmas Card. Personal use.
@@ -111,6 +112,13 @@ export const textureUrls = [
 
 export const UI = () => {
   const [page, setPage] = useAtom(pageAtom);
+  const [letterOpen] = useAtom(letterOpenAtom);
+  const { collected } = useCollected();
+  const hasLetter = LETTERS.some((l) => l.id === activeBookId);
+  const letterHint = !hasLetter ? null
+    : collected.includes(activeBookId)
+      ? "✉ letter collected ✓"
+      : "✉ a letter is tucked somewhere in this book — keep flipping";
   const touch = useRef(null);
 
   useEffect(() => {
@@ -120,7 +128,8 @@ export const UI = () => {
     audio.play().catch(() => {});
   }, [page]);
 
-  const go = (n) => setPage(Math.max(0, Math.min(pages.length, n)));
+  // While a letter is open, nothing may flip the book (Saki bug fix).
+  const go = (n) => { if (!letterOpen) setPage(Math.max(0, Math.min(pages.length, n))); };
 
   const btn = (label, pageNum) => (
     <button
@@ -146,7 +155,9 @@ export const UI = () => {
 
       {/* left / right tap zones + swipe */}
       <div
-        className="pointer-events-auto fixed inset-y-0 left-0 w-[18%] z-[5]"
+        className="fixed inset-y-0 left-0 w-[18%] z-[5]"
+        style={{ pointerEvents: letterOpen ? "none" : "auto" }}
+        aria-hidden={letterOpen}
         aria-label="Previous page"
         onClick={() => go(page - 1)}
         onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
@@ -156,7 +167,9 @@ export const UI = () => {
         }}
       />
       <div
-        className="pointer-events-auto fixed inset-y-0 right-0 w-[18%] z-[5]"
+        className="fixed inset-y-0 right-0 w-[18%] z-[5]"
+        style={{ pointerEvents: letterOpen ? "none" : "auto" }}
+        aria-hidden={letterOpen}
         aria-label="Next page"
         onClick={() => go(page + 1)}
         onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
@@ -179,6 +192,9 @@ export const UI = () => {
           {page === 0
             ? activeBook.hint
             : "tap right side for next page · left side to go back"}
+          {letterHint && (
+            <span className="block text-[12px] md:text-sm text-pink-200/95 mt-0.5">{letterHint}</span>
+          )}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-1.5 md:gap-3 max-w-full">
           <button
@@ -209,7 +225,7 @@ export const UI = () => {
         </div>
       </div>
       <CounterChip />
-      <LetterClip bookId={activeBookId} />
+      <LetterClip bookId={activeBookId} page={page} totalPages={pages.length} />
     <div className="fixed bottom-2 right-3 z-[6] text-[11px] tracking-widest text-white/70 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">A Jsign</div>
     </main>
   );

@@ -57,9 +57,42 @@
   letter. Layout reserves misspelling+correct width before wrapping.
   Preview: preview/letters/11-pen-mistake-correction.png,
   12-final-letter-corrections.png. QA params: ?seed=&mistake=N&hold=1 / ?done=1.
+- Note between pages + close fix (2026-12-30, Saki): clipped note moved from
+  right edge to peeking out at the top of the center fold, bottom tucked
+  behind page-edge strip (nudged onto cover/back top near spine when closed).
+  Bug root cause: letter overlay inherited pointer-events:none from UI shell,
+  taps fell through to page-flip zones. Fix: overlay portaled to body,
+  pointer-events:auto, all pointer/touch/click/wheel stopped, tap zones
+  disabled + go() guarded while letter open (letterOpenAtom), close via
+  48px X / Fold it back / tap outside / Esc, fold-back close animation.
+  Verified Playwright touch 390x844 + mouse 1280x800, 29 checks ALL PASS
+  (open/close every path, page index + counter unchanged). Preview:
+  preview/letters/13-note-between-pages-phone.png, 13a-...-phone-cover.png,
+  14-note-between-pages-pc.png, 15-letter-open-close-phone.png,
+  16-letter-open-pc.png. No zip yet — preview first.
+- Notes randomly in pages (2026-12-30, Saki): each book's clipped letter is
+  tucked between a random pair of pages — fixed fraction per book id in
+  Letters.jsx NOTE_SPREAD_FRACTION (stable across reloads, early/middle/late
+  mix, exact page never shown in UI). Note peeks out (peek-in animation with
+  anticipation/overshoot, reduced-motion safe) only on its spread, hidden on
+  cover/other spreads/back; collected state shows on revisit. Hints updated:
+  shelf caption + task prompt + viewer footer "a letter is tucked somewhere
+  in this book — keep flipping". Assigned spreads (PAGE x / sheets, for
+  Saki testing only): dagat-na-una 15/22, spiderman 4/15, oct-17 10/13,
+  dagat-oct-25 10/23, nov-13 2/3, nov-28 1/2, nov-29 6/9, dec-4 4/13,
+  dec-7 14/25, dec-19 11/13, dec-20 5/26, christmas 5/10. Verified
+  Playwright phone touch 390x844 + PC 1280x800 (absent wrong spread, present
+  its spread in 4 books, open/close no flip, counter, collected revisit),
+  viewer build + build:vercel pass. Preview: preview/letters/17-note-random-page-*.png.
+  No zip yet — preview first.
 
-## Deploy on Vercel
-1. Unzip, import/drag the `2026-books-letters` folder (root folder, where package.json + vercel.json are) at vercel.com/new.
-2. Settings come from vercel.json: framework Other/null, install `npm ci`, build `npm run build:vercel`. Do not set an output directory; the Vercel preset handles output.
-3. Node >=22.13 (package.json engines).
-Assets are separate files under public/ (books, textures, audios, built viewer in public/book/). Book-viewer source is in book-viewer/; rebuild instructions above.
+## Deploy on Vercel (v2, 2026-12-30)
+- Unzip, import/drag the `2026-books-letters-v2` root folder at vercel.com/new.
+- Framework preset: Other (framework: null in vercel.json).
+- Install command: `npm ci` · Build command: `npm run build:vercel`
+- Output directory: leave default/none (Vercel/Nitro preset handles it).
+- Node >= 22.13. Assets are separate files in `public/` (books, textures,
+  audios, built viewer in `public/book/`); book-viewer source is included.
+- This v2 adds: notes randomly tucked between pages per book (stable),
+  note-between-pages placement, and the letter close bug fix
+  (X / Fold it back / tap outside / Esc, no page flip while open).
