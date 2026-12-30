@@ -288,3 +288,26 @@ export const catalog: CatalogBook[] = [
     linkLabel: "Open",
   },
 ];
+
+// 13th book (Saki): appears only after all 12 clipped letters are collected.
+// Contains only the final Happy New Year letter, written by the 3D pen.
+export const finalBook: CatalogBook = {
+  id: "final-letter",
+  title: "Happy New Year",
+  shortTitle: "Happy New Year",
+  author: "From Jearo",
+  description: "One last book — the final letter, written for you.",
+  quote: "Still you.",
+  quoteBy: "Jearo",
+  format: "One last letter",
+  availability: "After the Christmas book",
+  url: "/book/?book=final-letter",
+  coverImage: "/books/final-letter/cover.jpg",
+  cover: "#f3eee4",
+  accent: "#e8c98a",
+  ink: "#2b2620",
+  motif: "steps",
+  height: 2.2,
+  thickness: 0.2,
+  linkLabel: "Open the final letter",
+};

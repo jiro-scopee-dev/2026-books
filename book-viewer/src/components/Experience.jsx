@@ -11,7 +11,7 @@ export const Experience = ({ portrait }) => {
   const scale = portrait ? 0.88 : 1.2;
   return (
     <>
-      <Float rotation-x={-Math.PI / 10} floatIntensity={0.55} speed={1.4} rotationIntensity={0.55}>
+      <Float rotation-x={-Math.PI / 10} floatIntensity={0.32} speed={1.05} rotationIntensity={0.3}>
         <Book scale={scale} position-y={portrait ? 0.18 : 0} />
       </Float>
 

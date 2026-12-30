@@ -1,6 +1,7 @@
 import { atom, useAtom } from "jotai";
 import { useEffect, useRef } from "react";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { CounterChip, LetterClip } from "./Letters";
 
 // Based on AD757/3D-Book-threejs (https://github.com/AD757/3D-Book-threejs),
 // content changed for Saki's Merry Christmas Card. Personal use.
@@ -86,6 +87,11 @@ export const BOOKS = {
     hint: "tap the right side to open the book", pages: compilationSheets("dec-20-iphone-shots", 50),
     cover: "/books/dec-20-iphone-shots/cover.jpg",
   },
+  "final-letter": {
+    title: "Happy New Year", subtitle: "ONE LAST LETTER", loading: "Loading memories...",
+    hint: "the pen is writing", pages: [{ front: "/books/final-letter/cover.jpg", back: "/books/final-letter/back.jpg" }],
+    cover: "/books/final-letter/cover.jpg",
+  },
   "merry-christmas-card": {
     title: "HI BABI!!", subtitle: "MERRY CHRISTMAS", loading: "Loading memories...",
     hint: "tap the right side to open the card", pages: christmasSheets,
@@ -94,7 +100,8 @@ export const BOOKS = {
 };
 
 const bookId = new URLSearchParams(window.location.search).get("book");
-export const activeBook = BOOKS[bookId] ?? BOOKS["merry-christmas-card"];
+export const activeBookId = BOOKS[bookId] ? bookId : "merry-christmas-card";
+export const activeBook = BOOKS[activeBookId];
 export const pages = activeBook.pages;
 
 export const textureUrls = [
@@ -118,7 +125,7 @@ export const UI = () => {
   const btn = (label, pageNum) => (
     <button
       key={label}
-      className={`border-transparent hover:border-white transition-all duration-300 px-2.5 py-1.5 md:px-4 md:py-2.5 rounded-full text-[11px] md:text-sm uppercase shrink-0 border ${
+      className={`border-transparent hover:border-white motion-btn px-2.5 py-1.5 md:px-4 md:py-2.5 rounded-full text-[11px] md:text-sm uppercase shrink-0 border ${
         pageNum === page ? "bg-white/90 text-black" : "bg-black/35 text-white"
       }`}
       onClick={() => go(pageNum)}
@@ -132,8 +139,8 @@ export const UI = () => {
       {/* page progress bar */}
       <div className="fixed top-0 left-0 right-0 h-1.5 bg-black/30 z-20">
         <div
-          className="h-full bg-gradient-to-r from-pink-400 via-rose-300 to-amber-300 transition-all duration-500"
-          style={{ width: `${(page / pages.length) * 100}%` }}
+          className="h-full origin-left bg-gradient-to-r from-pink-400 via-rose-300 to-amber-300"
+          style={{ transform: `scaleX(${page / pages.length})`, transition: "transform 520ms cubic-bezier(0.22,1,0.36,1)" }}
         />
       </div>
 
@@ -175,7 +182,7 @@ export const UI = () => {
         </p>
         <div className="flex flex-wrap items-center justify-center gap-1.5 md:gap-3 max-w-full">
           <button
-            className={`bg-black/35 text-white border-transparent hover:border-white transition-all duration-300 px-2.5 py-1.5 md:px-4 md:py-2.5 rounded-full text-[11px] md:text-sm shrink-0 border ${
+            className={`bg-black/35 text-white border-transparent hover:border-white motion-btn px-2.5 py-1.5 md:px-4 md:py-2.5 rounded-full text-[11px] md:text-sm shrink-0 border ${
               page === 0 ? "opacity-40" : ""
             }`}
             onClick={() => go(page - 1)}
@@ -190,7 +197,7 @@ export const UI = () => {
             : pages.slice(1).map((_, i) => btn(String(i + 1), i + 1))}
           {btn("Back", pages.length)}
           <button
-            className={`bg-black/35 text-white border-transparent hover:border-white transition-all duration-300 px-2.5 py-1.5 md:px-4 md:py-2.5 rounded-full text-[11px] md:text-sm shrink-0 border ${
+            className={`bg-black/35 text-white border-transparent hover:border-white motion-btn px-2.5 py-1.5 md:px-4 md:py-2.5 rounded-full text-[11px] md:text-sm shrink-0 border ${
               page === pages.length ? "opacity-40" : ""
             }`}
             onClick={() => go(page + 1)}
@@ -201,6 +208,8 @@ export const UI = () => {
           </button>
         </div>
       </div>
+      <CounterChip />
+      <LetterClip bookId={activeBookId} />
     <div className="fixed bottom-2 right-3 z-[6] text-[11px] tracking-widest text-white/70 drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">A Jsign</div>
     </main>
   );

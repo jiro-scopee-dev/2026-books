@@ -1,7 +1,8 @@
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useState } from "react";
 import { Experience } from "./components/Experience";
-import { UI, textureUrls, activeBook } from "./components/UI";
+import { UI, textureUrls, activeBook, activeBookId } from "./components/UI";
+import FinalLetter from "./components/FinalLetter";
 
 // Based on AD757/3D-Book-threejs; content changed for Saki's card.
 // All page textures are decoded BEFORE the Canvas mounts, so no sheet can
@@ -41,6 +42,7 @@ function App() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
   const portrait = aspect < 1;
+  if (activeBookId === "final-letter") return <FinalLetter />;
 
   if (!ready) {
     return (
@@ -49,8 +51,8 @@ function App() {
         <div className="text-4xl font-serif italic drop-shadow">{activeBook.title}</div>
         <div className="tracking-[0.35em] text-xs text-pink-200">{activeBook.subtitle}</div>
         <div className="w-full max-w-xs h-3 rounded-full bg-black/40 overflow-hidden border border-white/25">
-          <div className="h-full bg-gradient-to-r from-pink-400 via-rose-300 to-amber-300 transition-all duration-300"
-               style={{ width: `${progress}%` }} />
+          <div className="h-full origin-left bg-gradient-to-r from-pink-400 via-rose-300 to-amber-300"
+               style={{ transform: `scaleX(${progress / 100})`, transition: "transform 420ms cubic-bezier(0.22,1,0.36,1)" }} />
         </div>
         <div className="text-sm font-serif italic">{activeBook.loading} {progress}%</div>
       </div>

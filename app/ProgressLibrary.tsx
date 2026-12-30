@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { catalog } from "./catalog";
+import { catalog, finalBook } from "./catalog";
+import { LETTERS, LETTER_STORAGE_KEY } from "./letters-data";
 import type { ShelfMode } from "./ShelfEngine";
 import { siteConfig } from "./site-config";
 
@@ -21,6 +22,15 @@ export function ProgressLibrary() {
   const [mode, setMode] = useState<ShelfMode>("browse");
   const [ready, setReady] = useState(false);
   const [transition, setTransition] = useState<"opening" | "returning" | null>(null);
+  // Letters quest (Saki): intro -> real loading -> shelf + task prompt;
+  // collecting all 12 clipped letters reveals a 13th final book.
+  const [collected, setCollected] = useState<string[]>([]);
+  const [phase, setPhase] = useState<"intro" | "loading" | "shelf">("intro");
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [showPrompt, setShowPrompt] = useState(false);
+  const [showReveal, setShowReveal] = useState(false);
+  const unlocked = collected.length >= LETTERS.length;
+  const books = useMemo(() => (unlocked ? [...catalog, finalBook] : catalog), [unlocked]);
 
   // Transition layer only (Saki): shelf book lifts/scales, camera push,
   // crossfade into the /book/ viewer cover. Base engines untouched.
@@ -52,10 +62,64 @@ export function ProgressLibrary() {
     }
   }, []);
 
-  const activeBook = catalog[activeIndex];
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const returning = params.get("from") === "book";
+    const reveal = params.get("reveal") === "final";
+    let got: string[] = [];
+    try { got = JSON.parse(localStorage.getItem(LETTER_STORAGE_KEY) || "[]"); } catch {}
+    got = Array.isArray(got) ? got.filter((id) => LETTERS.some((l) => l.id === id)) : [];
+    setCollected(got);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (returning || reveal) setPhase("shelf");
+    else if (reduced) setPhase("loading");
+    // Real loading progress: decode every cover before the shelf settles.
+    let done = 0; let cancelled = false;
+    const covers = [...catalog.map((b) => b.coverImage), finalBook.coverImage].filter(Boolean) as string[];
+    covers.forEach((src) => {
+      const img = new Image();
+      const tick = () => { done += 1; if (!cancelled) setLoadProgress(Math.round((done / covers.length) * 100)); };
+      img.onload = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(tick);
+      img.onerror = tick;
+      img.src = src;
+    });
+    if (reveal && got.length >= LETTERS.length) {
+      const t = window.setTimeout(() => setShowReveal(true), reduced ? 60 : 700);
+      return () => { cancelled = true; window.clearTimeout(t); };
+    }
+    return () => { cancelled = true; };
+  }, []);
+
+  // Intro holds for its slow settle, then loading, then shelf + task prompt.
+  useEffect(() => {
+    if (phase !== "intro") return;
+    const t = window.setTimeout(() => setPhase("loading"), 3400);
+    return () => window.clearTimeout(t);
+  }, [phase]);
+  useEffect(() => {
+    if (phase !== "loading") return;
+    if (loadProgress >= 100 && ready) {
+      const t = window.setTimeout(() => {
+        setPhase("shelf");
+        try {
+          if (!sessionStorage.getItem("lettersPromptSeen")) setShowPrompt(true);
+        } catch { setShowPrompt(true); }
+      }, 450);
+      return () => window.clearTimeout(t);
+    }
+    const cap = window.setTimeout(() => setPhase("shelf"), 9000); // never trap
+    return () => window.clearTimeout(cap);
+  }, [phase, loadProgress, ready]);
+
+  const dismissPrompt = () => {
+    setShowPrompt(false);
+    try { sessionStorage.setItem("lettersPromptSeen", "1"); } catch {}
+  };
+
+  const activeBook = books[Math.min(activeIndex, books.length - 1)];
   const selectedBook = useMemo(
-    () => (selectedIndex === null ? null : catalog[selectedIndex]),
-    [selectedIndex],
+    () => (selectedIndex === null ? null : books[selectedIndex]),
+    [selectedIndex, books],
   );
   const isFocused = mode !== "browse";
 
@@ -71,7 +135,7 @@ export function ProgressLibrary() {
       ]);
       if (cancelled || !canvasRef.current) return;
 
-      engine = new ShelfEngine(canvasRef.current, catalog, {
+      engine = new ShelfEngine(canvasRef.current, books, {
         onActiveIndex: setActiveIndex,
         onMode: (nextMode, index) => {
           setMode(nextMode);
@@ -88,7 +152,8 @@ export function ProgressLibrary() {
       engine?.dispose();
       engineRef.current = null;
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [books.length]);
 
   return (
     <main
@@ -102,7 +167,7 @@ export function ProgressLibrary() {
         data-testid="shelf-canvas"
         role="application"
         tabIndex={0}
-        aria-label={`Interactive three-dimensional shelf of ${catalog.length} books. Drag or use the arrow keys to browse. Press Enter to inspect the selected book.`}
+        aria-label={`Interactive three-dimensional shelf of ${books.length} books. Drag or use the arrow keys to browse. Press Enter to inspect the selected book.`}
       />
 
       <header className="site-header">
@@ -116,6 +181,14 @@ export function ProgressLibrary() {
         </div>
       </header>
 
+      <div className="letters-chip" aria-label={`${collected.length} of ${LETTERS.length} letters collected`}>
+        <span aria-hidden="true">✉</span>
+        <span>{unlocked ? "All letters found" : `Letters ${collected.length}/${LETTERS.length}`}</span>
+        <span className="letters-chip__dots" aria-hidden="true">
+          {LETTERS.map((l) => <i key={l.id} className={collected.includes(l.id) ? "is-on" : ""} />)}
+        </span>
+      </div>
+
       <section
         className="browse-caption"
         aria-hidden={isFocused}
@@ -124,10 +197,17 @@ export function ProgressLibrary() {
         <p className="eyebrow">
           <span>{String(activeIndex + 1).padStart(2, "0")}</span>
           <span className="eyebrow__line" />
-          <span>{String(catalog.length).padStart(2, "0")}</span>
+          <span>{String(books.length).padStart(2, "0")}</span>
         </p>
         <h1>{activeBook.shortTitle}</h1>
         <p className="browse-caption__author">{activeBook.author}</p>
+        <p className="browse-caption__letter">
+          {activeBook.id === "final-letter"
+            ? "✉ the final letter is inside"
+            : collected.includes(activeBook.id)
+              ? "✉ letter collected ✓"
+              : "✉ a letter is clipped inside this book"}
+        </p>
         <button
           type="button"
           className="inspect-button"
@@ -156,15 +236,15 @@ export function ProgressLibrary() {
         className="shelf-arrow shelf-arrow--right"
         data-testid="browse-next"
         aria-label="Next book"
-        disabled={isFocused || activeIndex === catalog.length - 1}
+        disabled={isFocused || activeIndex === books.length - 1}
         onClick={() => engineRef.current?.browseBy(1)}
       >
         <ArrowIcon direction="right" />
       </button>
 
       <nav className="shelf-index" aria-label="Catalog position">
-        <div className="shelf-index__ticks">
-          {catalog.map((book, index) => (
+        <div className="shelf-index__ticks" style={{ gridTemplateColumns: `repeat(${books.length}, 1fr)` }}>
+          {books.map((book, index) => (
             <button
               key={book.id}
               type="button"
@@ -207,7 +287,7 @@ export function ProgressLibrary() {
 
             <div className="book-details__position">
               <span>{String(selectedIndex! + 1).padStart(2, "0")}</span>
-              <span>{String(catalog.length).padStart(2, "0")}</span>
+              <span>{String(books.length).padStart(2, "0")}</span>
             </div>
 
             <div className="book-details__copy">
@@ -262,14 +342,72 @@ export function ProgressLibrary() {
         ) : null}
       </aside>
 
-      <div className="loading-screen" aria-hidden={ready}>
-        <div className="loading-screen__mark">
-          <span />
-          <span />
-          <span />
+      {phase !== "shelf" && (
+        <div className={`intro-screen intro-screen--${phase}`}
+             role="button" tabIndex={0} aria-label="Tap to continue"
+             onClick={() => phase === "intro" && setPhase("loading")}
+             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setPhase("loading"); }}>
+          <div className="intro-snow" aria-hidden="true">
+            {Array.from({ length: 26 }).map((_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 9) * 0.9}s`, animationDuration: `${7 + (i % 5)}s` }} />)}
+          </div>
+          <p className="intro-screen__opening">Opening…</p>
+          <h2 className="intro-screen__title">
+            <span>Hi Babi:</span>
+            <span>Our Memories</span>
+          </h2>
+          <p className="intro-screen__from">From Jearo</p>
+          {phase === "loading" ? (
+            <div className="intro-loading" aria-live="polite">
+              <div className="intro-loading__bar">
+                <div style={{ transform: `scaleX(${Math.max(loadProgress, ready ? 100 : loadProgress) / 100})` }} />
+              </div>
+              <p>Loading memories… {ready ? 100 : loadProgress}%</p>
+            </div>
+          ) : (
+            <p className="intro-screen__tap">tap to begin</p>
+          )}
+          <span className="intro-screen__mark">A Jsign</span>
         </div>
-        <p>Assembling {catalog.length} volumes</p>
-      </div>
+      )}
+
+      {showPrompt && phase === "shelf" && (
+        <div className="letters-prompt" role="dialog" aria-modal="false" aria-label="Your task: find the twelve letters">
+          <p className="letters-prompt__kicker">A little task for you ✉</p>
+          <h2>Find the 12 letters</h2>
+          <p>
+            Every book on this shelf has a small letter clipped inside it.
+            Open each book, tap the clipped note, and collect all{" "}
+            <strong>12 letters</strong> — then one last book will appear,
+            with a final letter written just for you.
+          </p>
+          <p className="letters-prompt__count">{collected.length}/{LETTERS.length} collected so far</p>
+          <button type="button" onClick={dismissPrompt}>Begin</button>
+        </div>
+      )}
+
+      {showReveal && unlocked && (
+        <div className="final-reveal" role="dialog" aria-modal="true" aria-label="One more book has appeared">
+          <div className="final-reveal__glow" aria-hidden="true" />
+          <p className="final-reveal__wait">Wait…</p>
+          <div className="final-reveal__stage" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="final-reveal__christmas" src="/textures/cover.jpg" alt="" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="final-reveal__book" src="/books/final-letter/cover.jpg" alt="" />
+          </div>
+          <h2>After the Christmas book,<br />there is one more.</h2>
+          <p className="final-reveal__sub">You collected all 12 letters. This one holds only the final letter.</p>
+          <div className="final-reveal__actions">
+            <button type="button" className="final-reveal__open" onClick={() => openBook(finalBook.url)}>
+              Open the final letter
+            </button>
+            <button type="button" className="final-reveal__later"
+              onClick={() => { setShowReveal(false); engineRef.current?.browseTo(books.length - 1); }}>
+              See it on the shelf
+            </button>
+          </div>
+        </div>
+      )}
 
       {transition ? (
         <div className={`book-transition book-transition--${transition}`} aria-hidden="true">

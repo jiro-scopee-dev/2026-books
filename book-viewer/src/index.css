@@ -17,3 +17,96 @@ html, body {
 canvas {
   touch-action: pan-y;
 }
+
+/* --- Letters + final letter (Saki additions; motion tokens per
+   professional-animation-quality-standards.md) --- */
+:root{
+  --motion-fast:140ms; --motion-standard:260ms; --motion-emphasis:460ms; --motion-slow:720ms;
+  --ease-standard:cubic-bezier(0.2,0,0,1); --ease-enter:cubic-bezier(0.22,1,0.36,1);
+  --ease-exit:cubic-bezier(0.4,0,1,1); --ease-settle:cubic-bezier(0.22,1.35,0.36,1);
+}
+.motion-btn{transition:transform var(--motion-standard) var(--ease-enter),background-color var(--motion-standard) var(--ease-standard),opacity var(--motion-standard) var(--ease-standard),border-color var(--motion-standard) var(--ease-standard)}
+.motion-btn:active{transform:scale(0.94)}
+
+.letter-counter{position:fixed;top:calc(env(safe-area-inset-top,0px) + 54px);right:12px;z-index:30;
+  display:flex;align-items:center;gap:7px;pointer-events:none;color:#fff2df;
+  background:rgba(40,20,24,.55);border:1px solid rgba(255,255,255,.3);border-radius:999px;
+  padding:6px 11px;font:600 11px system-ui,sans-serif;letter-spacing:.06em;backdrop-filter:blur(6px)}
+.letter-counter__dots{display:flex;gap:3px}
+.letter-counter__dots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.28);
+  transition:transform var(--motion-emphasis) var(--ease-settle),background-color var(--motion-standard) var(--ease-standard)}
+.letter-counter__dots i.is-on{background:#f2c14e;transform:scale(1.25)}
+
+/* paper-clipped note on the book's right edge */
+.letter-clip{position:fixed;right:10px;top:36%;z-index:30;pointer-events:auto;cursor:pointer;
+  background:none;border:0;padding:10px 4px 4px;
+  animation:clip-sway 3.6s var(--ease-standard) 4 alternate forwards;transform-origin:50% 0}
+@keyframes clip-sway{from{transform:rotate(-4.5deg)}to{transform:rotate(-1.5deg) translateY(2px)}}
+.letter-clip:active{animation:none;transform:rotate(-3deg) scale(.93)}
+.letter-clip__pin{position:absolute;top:0;left:50%;width:14px;height:34px;transform:translateX(-50%) rotate(8deg);
+  border:3px solid #d8d8de;border-radius:9px;box-shadow:0 2px 5px rgba(0,0,0,.4),inset 0 0 0 2px rgba(0,0,0,.12);z-index:2}
+.letter-clip__note{display:flex;flex-direction:column;gap:2px;width:74px;padding:16px 6px 9px;
+  background:linear-gradient(180deg,#fdf6e3,#f3e5c3);border-radius:3px 3px 8px 3px;color:#5a4030;
+  box-shadow:0 10px 24px rgba(30,10,8,.5);text-align:center}
+.letter-clip__for{font-family:Caveat,"Segoe Script",cursive;font-size:19px;line-height:1;color:#7a1f2b}
+.letter-clip__state{font:700 9px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.letter-clip.is-collected .letter-clip__note{background:linear-gradient(180deg,#f3e5c3,#e8d5a8)}
+.letter-clip.is-collected .letter-clip__state{color:#7a1f2b}
+
+.letter-overlay{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px 16px calc(20px + env(safe-area-inset-bottom));perspective:1100px}
+.letter-overlay__backdrop{position:absolute;inset:0;background:rgba(32,14,18,.62);backdrop-filter:blur(3px);
+  border:0;cursor:pointer;animation:letter-fade var(--motion-emphasis) var(--ease-enter) both}
+@keyframes letter-fade{from{opacity:0}to{opacity:1}}
+.letter-card{position:relative;width:min(430px,100%);max-height:86dvh;overflow-y:auto;
+  background:linear-gradient(180deg,#fdf6e3,#f6ead0);color:#3a2c22;border-radius:6px 14px 14px 6px;
+  padding:34px 26px 24px;box-shadow:0 34px 80px rgba(20,6,8,.6);transform-origin:50% 0;
+  animation:letter-unfold 780ms var(--ease-enter) both}
+@keyframes letter-unfold{
+  0%{opacity:0;transform:translateY(-26px) rotateX(-38deg) rotate(-2deg) scale(.94)}
+  38%{opacity:1;transform:translateY(4px) rotateX(7deg) rotate(.6deg) scale(1.005)}
+  62%{transform:translateY(-2px) rotateX(-2.5deg) rotate(-.3deg)}
+  100%{opacity:1;transform:none}}
+.letter-card__pin{position:absolute;top:-14px;left:34px;width:17px;height:44px;transform:rotate(7deg);
+  border:3.5px solid #d8d8de;border-radius:11px;box-shadow:0 3px 7px rgba(0,0,0,.35)}
+.letter-card__kicker{margin:0;font:700 10px system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#7a1f2b}
+.letter-card h2{margin:8px 0 14px;font-family:Georgia,serif;font-style:italic;font-weight:500;font-size:30px}
+.letter-card__body{margin:0 0 13px;font-family:Georgia,serif;font-size:17.5px;line-height:1.55}
+.letter-card__sign{margin:18px 0 0;font-family:Caveat,"Segoe Script",cursive;font-size:26px;color:#7a1f2b}
+.letter-card__sign span{float:right;font-size:19px;color:rgba(90,64,48,.65)}
+.letter-card__count{margin:16px 0 0;font:600 12px system-ui,sans-serif;color:#8a6a4a}
+.letter-card__unlock{margin-top:18px;padding:14px;border:1px solid rgba(190,160,105,.7);border-radius:10px;background:rgba(255,255,255,.45)}
+.letter-card__unlock p{margin:0 0 10px;font-family:Georgia,serif;font-style:italic;font-size:16px}
+.letter-card__cta{display:inline-block;background:#7a1f2b;color:#fff2df;text-decoration:none;border-radius:999px;
+  padding:10px 18px;font:700 13px system-ui,sans-serif;transition:transform var(--motion-standard) var(--ease-enter)}
+.letter-card__cta:active{transform:scale(.95)}
+.letter-card__close{margin-top:20px;width:100%;padding:12px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(122,31,43,.45);background:transparent;color:#7a1f2b;
+  font:700 13px system-ui,sans-serif;letter-spacing:.06em;
+  transition:transform var(--motion-standard) var(--ease-enter),background-color var(--motion-standard) var(--ease-standard)}
+.letter-card__close:active{transform:scale(.97);background:rgba(122,31,43,.08)}
+
+.final-letter{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 28%,#9a5f4c 0%,#6b4038 55%,#40262e 100%)}
+.final-letter canvas{position:absolute;inset:0}
+.final-letter__head{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:16px;z-index:10;color:#fff2df;pointer-events:none;
+  text-shadow:0 2px 12px rgba(0,0,0,.55);animation:letter-fade var(--motion-slow) var(--ease-enter) both}
+.final-letter__title{font-family:Georgia,serif;font-style:italic;font-size:23px;line-height:1.1}
+.final-letter__sub{margin-top:4px;font:600 10px system-ui,sans-serif;letter-spacing:.32em;color:#f6c9d4}
+.final-letter__bar{position:absolute;left:0;right:0;top:0;height:5px;background:rgba(0,0,0,.3);z-index:12}
+.final-letter__bar div{height:100%;transform-origin:left;background:linear-gradient(90deg,#f472b6,#fda4af,#fcd34d);
+  transition:transform 300ms var(--ease-standard)}
+.final-letter__controls{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:10;
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:0 14px}
+.final-letter__controls button,.final-letter__controls a{cursor:pointer;text-decoration:none;color:#fff2df;
+  background:rgba(40,20,24,.6);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;
+  font:600 12.5px system-ui,sans-serif;transition:transform var(--motion-standard) var(--ease-enter),background-color var(--motion-standard) var(--ease-standard)}
+.final-letter__controls button:active,.final-letter__controls a:active{transform:scale(.94)}
+.final-letter__hint,.final-letter__done{color:#ffeeda;font-family:Georgia,serif;font-style:italic;font-size:15px;
+  text-shadow:0 2px 8px rgba(0,0,0,.6);margin-right:4px}
+.final-letter__mark{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 54px);z-index:10;
+  color:rgba(255,226,200,.55);font-size:11px;letter-spacing:.14em}
+
+@media (prefers-reduced-motion: reduce){
+  .letter-clip{animation:none}
+  .letter-card,.letter-overlay__backdrop,.final-letter__head{animation-duration:1ms}
+  .motion-btn,.letter-card__close,.letter-card__cta,.final-letter__controls button{transition-duration:1ms}
+}

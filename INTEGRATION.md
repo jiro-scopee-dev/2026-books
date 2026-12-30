@@ -35,3 +35,31 @@
 - Dates confirmed (2026-12-30): Dagat na una July 5, 2026; Spiderman Aug 2, 2026;
   Oct 17, Dagat Oct 25 (Dagat Oct 22 skipped, video only — no book), Nov 13/28/29,
   Dec 4/7/19/20; Christmas last. No-picture covers regenerated big-date, coverImage ?v=3.
+- Letters quest (2026-12-30, Saki): intro (Opening… / Hi Babi: Our Memories /
+  From Jearo, slow anticipation settle + snow, tap to skip) -> real cover-decode
+  loading bar -> shelf + task prompt; persistent Letters n/12 counter (shelf +
+  viewer, localStorage hi-babi-letters-v1). Each of 12 books has a paper-clipped
+  note in the viewer; tap unfolds the verbatim letter (app/letters-data.ts +
+  book-viewer/src/letters-data.js, generated from ~/workspace/bookshelf/letters-final.md)
+  and marks it collected. 12/12 unlocks cutscene (?reveal=final: Christmas book,
+  then one more book arcs in) and a 13th shelf book "Happy New Year"
+  (public/books/final-letter/cover.jpg+back.jpg, no-picture big-title style)
+  containing only the final letter: real three.js pen (primitives) writes it
+  word by word on a canvas-texture paper (Caveat font, @fontsource/caveat),
+  3-5 random mistakes per play scratched out, 1x/2x + skip + replay,
+  reduced-motion shows finished letter. Motion tokens/easing per Saki's
+  professional-animation-quality-standards.md; preview screenshots in
+  ~/workspace/bookshelf/preview/letters/. No zip yet — preview first.
+- Pen correction style (2026-12-30, Saki): each mistake misspells the actual
+  next word, pen pauses, scratches the misspelling out (light 2-stroke
+  scribble, wrong spelling still readable), then writes the proper spelling
+  immediately beside it; both stay visible on the finished/reduced-motion
+  letter. Layout reserves misspelling+correct width before wrapping.
+  Preview: preview/letters/11-pen-mistake-correction.png,
+  12-final-letter-corrections.png. QA params: ?seed=&mistake=N&hold=1 / ?done=1.
+
+## Deploy on Vercel
+1. Unzip, import/drag the `2026-books-letters` folder (root folder, where package.json + vercel.json are) at vercel.com/new.
+2. Settings come from vercel.json: framework Other/null, install `npm ci`, build `npm run build:vercel`. Do not set an output directory; the Vercel preset handles output.
+3. Node >=22.13 (package.json engines).
+Assets are separate files under public/ (books, textures, audios, built viewer in public/book/). Book-viewer source is in book-viewer/; rebuild instructions above.
